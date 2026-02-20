@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rodinia Records — Müziğin Yeni Evi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #d4a843;
+      --gold-dim: rgba(212,168,67,0.15);
+      --cream: #f2ede4;
+      --dark: #060606;
+      --dark2: #0e0e0e;
+      --dark3: #161616;
+      --border: rgba(255,255,255,0.07);
+      --muted: #555;
+      --text: #bbb8b2;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--dark);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      overflow-x: hidden;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      opacity: 0.03;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 64px;
+      transition: all 0.5s;
+    }
+    nav.scrolled {
+      padding: 18px 64px;
+      background: rgba(6,6,6,0.93);
+      backdrop-filter: blur(24px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo { display: flex; flex-direction: column; line-height: 1; text-decoration: none; }
+    .logo-main { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.15rem; letter-spacing: 0.22em; color: var(--cream); text-transform: uppercase; }
+    .logo-sub { font-family: 'DM Mono', monospace; font-size: 0.5rem; letter-spacing: 0.35em; color: var(--gold); text-transform: uppercase; margin-top: 3px; }
+
+    .nav-right { display: flex; align-items: center; gap: 48px; }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.3s; }
+    .nav-links a:hover { color: var(--gold); }
+
+    .btn-nav { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--dark); background: var(--gold); border: none; padding: 11px 24px; cursor: pointer; text-decoration: none; transition: opacity 0.3s; display: inline-block; }
+    .btn-nav:hover { opacity: 0.85; }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 64px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-orb { position: absolute; top: -10%; right: -5%; width: 700px; height: 700px; border-radius: 50%; background: radial-gradient(circle, rgba(212,168,67,0.12) 0%, transparent 70%); pointer-events: none; }
+    .hero-orb2 { position: absolute; bottom: 10%; left: -10%; width: 500px; height: 500px; border-radius: 50%; background: radial-gradient(circle, rgba(212,168,67,0.05) 0%, transparent 70%); pointer-events: none; }
+
+    .hero-bg-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(100px, 18vw, 280px); letter-spacing: -0.04em; color: rgba(255,255,255,0.018); white-space: nowrap; pointer-events: none; user-select: none; }
+
+    .hero-eyebrow { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold); margin-bottom: 32px; display: flex; align-items: center; gap: 14px; opacity: 0; animation: fadeUp 1s 0.2s forwards; }
+    .hero-eyebrow::before { content: ''; display: block; width: 36px; height: 1px; background: var(--gold); }
+
+    .hero-title { font-family: 'Playfair Display', serif; font-size: clamp(56px, 8.5vw, 136px); font-weight: 900; line-height: 0.9; color: var(--cream); letter-spacing: -0.02em; max-width: 900px; opacity: 0; animation: fadeUp 1s 0.4s forwards; }
+    .hero-title em { font-style: italic; color: var(--gold); }
+
+    .hero-bottom { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 60px; opacity: 0; animation: fadeUp 1s 0.7s forwards; }
+    .hero-desc { font-size: 1.05rem; line-height: 1.75; color: var(--muted); max-width: 420px; font-weight: 400; }
+
+    .hero-actions { display: flex; flex-direction: column; gap: 14px; align-items: flex-end; }
+
+    .btn-gold { font-family: 'DM Mono', monospace; font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--dark); background: var(--gold); border: none; padding: 18px 40px; cursor: pointer; text-decoration: none; display: inline-block; transition: opacity 0.3s; }
+    .btn-gold:hover { opacity: 0.85; }
+
+    .btn-outline { font-family: 'DM Mono', monospace; font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); background: transparent; border: 1px solid rgba(212,168,67,0.35); padding: 18px 40px; cursor: pointer; text-decoration: none; display: inline-block; transition: all 0.3s; }
+    .btn-outline:hover { background: rgba(212,168,67,0.06); border-color: var(--gold); }
+
+    .scroll-hint { position: absolute; bottom: 80px; right: 64px; display: flex; flex-direction: column; align-items: center; gap: 10px; opacity: 0; animation: fadeUp 1s 1.2s forwards; }
+    .scroll-hint span { font-family: 'DM Mono', monospace; font-size: 0.52rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); writing-mode: vertical-rl; }
+    .scroll-line { width: 1px; height: 60px; background: linear-gradient(to bottom, var(--gold), transparent); animation: scrollPulse 2s ease-in-out infinite; }
+
+    @keyframes scrollPulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ── TICKER ── */
+    .ticker { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); overflow: hidden; padding: 16px 0; background: rgba(212,168,67,0.03); }
+    .ticker-track { display: flex; white-space: nowrap; animation: ticker 30s linear infinite; }
+    .ticker-item { font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 0.28em; text-transform: uppercase; color: rgba(212,168,67,0.5); padding: 0 40px; }
+    .ticker-sep { color: rgba(212,168,67,0.25); padding: 0 4px; }
+    @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* ── LAYOUT UTILS ── */
+    .section { padding: 130px 64px; }
+    .tag { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.32em; text-transform: uppercase; color: var(--gold); display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+    .tag::before { content: ''; display: block; width: 28px; height: 1px; background: var(--gold); }
+    .h2 { font-family: 'Playfair Display', serif; font-size: clamp(44px, 5.5vw, 88px); font-weight: 900; line-height: 0.95; color: var(--cream); letter-spacing: -0.02em; }
+    .h2 em { font-style: italic; color: var(--gold); }
+    .gold-line { width: 60px; height: 2px; background: var(--gold); margin: 36px 0; }
+
+    /* ── MANIFESTO ── */
+    #manifesto { border-top: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1.4fr; gap: 100px; align-items: start; }
+
+    .manifesto-left .h2 { margin-bottom: 40px; }
+    .manifesto-quote { font-family: 'Playfair Display', serif; font-size: 1.45rem; font-style: italic; line-height: 1.65; color: var(--text); border-left: 2px solid var(--gold); padding-left: 28px; margin-bottom: 40px; }
+    .manifesto-body { font-size: 1rem; line-height: 1.85; color: var(--muted); margin-bottom: 16px; }
+
+    .value-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+    .value-card { background: var(--dark2); border: 1px solid var(--border); padding: 40px 32px; transition: border-color 0.3s, background 0.3s; position: relative; overflow: hidden; }
+    .value-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform 0.4s; }
+    .value-card:hover { border-color: rgba(212,168,67,0.25); background: var(--dark3); }
+    .value-card:hover::before { transform: scaleX(1); }
+    .value-num { font-family: 'DM Mono', monospace; font-size: 0.55rem; letter-spacing: 0.3em; color: var(--gold); opacity: 0.6; margin-bottom: 20px; }
+    .value-icon { font-size: 2rem; margin-bottom: 16px; display: block; }
+    .value-title { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: var(--cream); margin-bottom: 12px; line-height: 1.2; }
+    .value-text { font-size: 0.88rem; line-height: 1.7; color: var(--muted); }
+
+    /* ── OFFER ── */
+    #offer { background: var(--dark2); border-top: 1px solid var(--border); }
+    .offer-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 80px; }
+    .offer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+    .offer-item { background: var(--dark); border: 1px solid var(--border); padding: 48px 36px; transition: all 0.4s; }
+    .offer-item:hover { border-color: rgba(212,168,67,0.3); transform: translateY(-4px); }
+    .offer-number { font-family: 'Syne', sans-serif; font-size: 4.5rem; font-weight: 800; color: rgba(212,168,67,0.08); line-height: 1; margin-bottom: 28px; letter-spacing: -0.04em; }
+    .offer-title { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: var(--cream); margin-bottom: 16px; line-height: 1.2; }
+    .offer-desc { font-size: 0.9rem; line-height: 1.75; color: var(--muted); margin-bottom: 28px; }
+    .offer-tag-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .offer-tag { font-family: 'DM Mono', monospace; font-size: 0.55rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); border: 1px solid rgba(212,168,67,0.25); padding: 5px 10px; }
+
+    /* ── VİZYON ── */
+    #vision { border-top: 1px solid var(--border); position: relative; overflow: hidden; min-height: 60vh; display: flex; flex-direction: column; justify-content: center; }
+    .vision-bg-text { position: absolute; bottom: -5%; right: -2%; font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(80px, 14vw, 220px); color: rgba(255,255,255,0.015); letter-spacing: -0.04em; pointer-events: none; user-select: none; }
+    .vision-content { display: grid; grid-template-columns: 1fr 1.2fr; gap: 100px; align-items: center; position: relative; z-index: 2; }
+    .vision-stat-row { display: flex; gap: 48px; margin-top: 48px; }
+    .vision-stat-num { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 3rem; color: var(--gold); line-height: 1; }
+    .vision-stat-label { font-family: 'DM Mono', monospace; font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+    .vision-statement { font-family: 'Playfair Display', serif; font-size: clamp(1.4rem, 2.5vw, 2rem); font-weight: 700; line-height: 1.45; color: var(--cream); margin-bottom: 28px; }
+    .vision-body { font-size: 0.95rem; line-height: 1.85; color: var(--muted); margin-bottom: 16px; }
+
+    /* ── SÜREÇ ── */
+    #process { background: var(--dark2); border-top: 1px solid var(--border); }
+    .process-header { margin-bottom: 80px; }
+    .process-steps { display: flex; flex-direction: column; gap: 2px; }
+    .step { display: grid; grid-template-columns: 80px 1fr auto; align-items: center; gap: 40px; padding: 36px 40px; background: var(--dark); border: 1px solid var(--border); transition: all 0.3s; cursor: default; }
+    .step:hover { border-color: rgba(212,168,67,0.25); background: var(--dark3); }
+    .step-num { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 2.5rem; color: rgba(212,168,67,0.15); line-height: 1; letter-spacing: -0.04em; }
+    .step:hover .step-num { color: rgba(212,168,67,0.4); }
+    .step-title { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: var(--cream); margin-bottom: 6px; }
+    .step-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.6; }
+    .step-arrow { font-size: 1.4rem; color: rgba(212,168,67,0.2); transition: color 0.3s, transform 0.3s; }
+    .step:hover .step-arrow { color: var(--gold); transform: translateX(4px); }
+
+    /* ── DEMO ── */
+    #demo { border-top: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr; gap: 100px; align-items: start; }
+    .demo-left .h2 { margin-bottom: 24px; }
+    .demo-left p { font-size: 1rem; line-height: 1.8; color: var(--muted); margin-bottom: 14px; }
+    .demo-checklist { list-style: none; margin-top: 36px; display: flex; flex-direction: column; gap: 14px; }
+    .demo-checklist li { display: flex; align-items: flex-start; gap: 14px; font-size: 0.9rem; color: var(--text); line-height: 1.5; }
+    .demo-checklist li::before { content: '→'; color: var(--gold); flex-shrink: 0; font-family: 'DM Mono', monospace; font-size: 0.8rem; }
+
+    .demo-form { display: flex; flex-direction: column; gap: 2px; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+    .field { display: flex; flex-direction: column; }
+    .field-label { font-family: 'DM Mono', monospace; font-size: 0.55rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); padding: 12px 18px 8px; background: var(--dark3); border: 1px solid var(--border); border-bottom: none; }
+    .field-input { background: var(--dark3); border: 1px solid var(--border); border-top: none; color: var(--cream); font-family: 'Syne', sans-serif; font-size: 0.95rem; padding: 12px 18px 16px; outline: none; transition: border-color 0.3s; resize: none; width: 100%; }
+    .field-input:focus { border-color: rgba(212,168,67,0.4); }
+    .field-input::placeholder { color: rgba(85,85,85,0.6); font-size: 0.88rem; }
+    .field-select-wrap { position: relative; }
+    .field-select-wrap::after { content: '↓'; position: absolute; right: 18px; bottom: 16px; color: var(--gold); pointer-events: none; font-family: 'DM Mono', monospace; font-size: 0.8rem; }
+    select.field-input { appearance: none; cursor: pointer; }
+
+    .submit-btn { font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dark); background: var(--gold); border: none; padding: 22px; cursor: pointer; transition: opacity 0.3s; margin-top: 2px; }
+    .submit-btn:hover { opacity: 0.85; }
+    .form-note { font-family: 'DM Mono', monospace; font-size: 0.54rem; letter-spacing: 0.15em; color: var(--muted); text-align: center; margin-top: 14px; line-height: 1.6; }
+
+    /* ── FOOTER ── */
+    footer { border-top: 1px solid rgba(212,168,67,0.2); padding: 48px 64px; display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; }
+    .footer-brand-name { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 0.95rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--cream); }
+    .footer-brand-tagline { font-family: 'DM Mono', monospace; font-size: 0.5rem; letter-spacing: 0.3em; color: var(--gold); text-transform: uppercase; margin-top: 6px; }
+    .footer-center { text-align: center; font-family: 'DM Mono', monospace; font-size: 0.55rem; letter-spacing: 0.18em; color: var(--muted); line-height: 1.8; }
+    .footer-right { display: flex; justify-content: flex-end; gap: 28px; }
+    .footer-right a { font-family: 'DM Mono', monospace; font-size: 0.55rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.3s; }
+    .footer-right a:hover { color: var(--gold); }
+
+    /* ── REVEAL ── */
+    .reveal { opacity: 0; transform: translateY(36px); transition: opacity 0.9s ease, transform 0.9s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 960px) {
+      nav, nav.scrolled { padding: 20px 28px; }
+      .nav-links { display: none; }
+      #hero { padding: 0 28px 64px; }
+      .hero-bottom { flex-direction: column; align-items: flex-start; gap: 36px; }
+      .hero-actions { align-items: flex-start; }
+      .scroll-hint { display: none; }
+      .section { padding: 80px 28px; }
+      #manifesto { grid-template-columns: 1fr; gap: 56px; }
+      .value-grid { grid-template-columns: 1fr; }
+      .offer-grid { grid-template-columns: 1fr; }
+      .offer-header { flex-direction: column; align-items: flex-start; gap: 24px; }
+      .vision-content { grid-template-columns: 1fr; gap: 48px; }
+      .vision-bg-text { display: none; }
+      .step { grid-template-columns: 60px 1fr; }
+      .step-arrow { display: none; }
+      #demo { grid-template-columns: 1fr; gap: 56px; }
+      .row2 { grid-template-columns: 1fr; }
+      footer { grid-template-columns: 1fr; gap: 28px; text-align: center; }
+      .footer-right { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="logo">
+    <span class="logo-main">Rodinia Records</span>
+    <span class="logo-sub">Müziğin Yeni Evi</span>
+  </a>
+  <div class="nav-right">
+    <ul class="nav-links">
+      <li><a href="#manifesto">Biz Kimiz</a></li>
+      <li><a href="#offer">Ne Sunuyoruz</a></li>
+      <li><a href="#process">Süreç</a></li>
+      <li><a href="#demo">Demo Başvurusu</a></li>
+    </ul>
+    <a href="#demo" class="btn-nav">Demo Gönder</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-orb"></div>
+  <div class="hero-orb2"></div>
+  <div class="hero-bg-text">RODINIA</div>
+
+  <div class="hero-eyebrow">Türkiye · Bağımsız Plak Şirketi · Kur. 2026</div>
+
+  <h1 class="hero-title">
+    Sesin<br>
+    <em>Gerçek</em><br>
+    Evi.
+  </h1>
+
+  <div class="hero-bottom">
+    <p class="hero-desc">
+      Rodinia Records, Türkiye'nin müzik sahnesine yeni bir soluk getirmek için kuruldu. Henüz yolun başındayız — ama büyük bir vizyonla ve doğru sanatçıları aramaktayız.
+    </p>
+    <div class="hero-actions">
+      <a href="#demo" class="btn-gold">Demo Başvurusu Yap</a>
+      <a href="#manifesto" class="btn-outline">Daha Fazla Bilgi</a>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    <span>Aşağı Kaydır</span>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span class="ticker-item">HIP HOP</span><span class="ticker-sep">·</span>
+    <span class="ticker-item">R&amp;B</span><span class="ticker-sep">·</span>
+    <span class="ticker-item">AFROBEATS</span><span class="ticker-sep">·</span>
+    <span class="ticker-item">SOUL</span><span class="ticker-sep">·</span>
+    <span class="ticker-item">POP</span><span class="ticker-sep">·</span>
+    <span class="ticker-item">ELEKTRONİK</span><span class="ticker-sep">·</span>
+    <span class="ticker-item">TÜRKÇE RAP</span><span class="ticker-sep">·</span>
+    <span class="ticker-item">TRAP</span><span class="ticker-sep">·</span>
+    <span class="ticker-item">ALTERNATİF</span><span class="ticker-sep">·</span>
+    <span class="ticker-item">RODİNİA RECORDS</span><span class="ticker-sep">·</span>
+    <span class="ticker-item">HIP HOP</span><span class="ticker-sep">·</span>
+    <span class="ticker-item">R&amp;B</span><span class="ticker-sep">·</span>
+    <span class="ticker-item">AFROBEATS</span><span class="ticker-sep">·</span>
+    <span class="ticker-item">SOUL</span><span class="ticker-sep">·</span>
+    <span class="ticker-item">POP</span><span class="ticker-sep">·</span>
+    <span class="ticker-item">ELEKTRONİK</span><span class="ticker-sep">·</span>
+    <span class="ticker-item">TÜRKÇE RAP</span><span class="ticker-sep">·</span>
+    <span class="ticker-item">TRAP</span><span class="ticker-sep">·</span>
+    <span class="ticker-item">ALTERNATİF</span><span class="ticker-sep">·</span>
+    <span class="ticker-item">RODİNİA RECORDS</span><span class="ticker-sep">·</span>
+  </div>
+</div>
+
+<!-- BİZ KİMİZ -->
+<section id="manifesto" class="section">
+  <div class="reveal">
+    <div class="tag">Biz Kimiz</div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:100px;align-items:start;margin-top:0;" class="manifesto-inner">
+    <div class="reveal manifesto-left">
+      <h2 class="h2">Müziği<br>Ciddiye<br><em>Alıyoruz.</em></h2>
+      <div class="gold-line"></div>
+      <blockquote class="manifesto-quote">
+        "Doğru sanatçı, doğru destekle karşılaştığında — mucizeler olur."
+      </blockquote>
+      <p class="manifesto-body">Rodinia Records, Türkiye'de müziğe farklı bir bakış açısıyla yaklaşmak için kuruldu. Biz sadece bir plak şirketi değil; sanatçıların sesini dünyaya taşıyacak bir platformuz.</p>
+      <p class="manifesto-body">Yolun başındayız — ve tam da bu yüzden ilk adımı atacak sanatçılara gerçekten inanıyoruz.</p>
+    </div>
+    <div class="value-grid reveal reveal-delay-2">
+      <div class="value-card">
+        <div class="value-num">01</div>
+        <span class="value-icon">🎯</span>
+        <div class="value-title">Sanatçı Önce Gelir</div>
+        <div class="value-text">Her kararımızın merkezinde sanatçının yaratıcı özgürlüğü ve uzun vadeli kariyeri vardır.</div>
+      </div>
+      <div class="value-card">
+        <div class="value-num">02</div>
+        <span class="value-icon">🔥</span>
+        <div class="value-title">Özgünlük Şart</div>
+        <div class="value-text">Trend peşinde koşmuyoruz. Kendi sesini bulmuş, özgün hikayesi olan sanatçılarla çalışıyoruz.</div>
+      </div>
+      <div class="value-card">
+        <div class="value-num">03</div>
+        <span class="value-icon">🌍</span>
+        <div class="value-title">Küresel Vizyon</div>
+        <div class="value-text">Türkiye'den başlıyor, dünyaya uzanıyoruz. Sanatçılarımızı uluslararası platformlarda görünür kılmak önceliğimiz.</div>
+      </div>
+      <div class="value-card">
+        <div class="value-num">04</div>
+        <span class="value-icon">🤝</span>
+        <div class="value-title">Gerçek Ortaklık</div>
+        <div class="value-text">Sözleşme değil, ilişki kuruyoruz. Şeffaf, adil ve karşılıklı güvene dayalı iş birlikleri.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NE SUNUYORUZ -->
+<section id="offer" class="section">
+  <div class="offer-header">
+    <div>
+      <div class="tag reveal">Sanatçılara Ne Sunuyoruz</div>
+      <h2 class="h2 reveal">Sesin İçin<br><em>Her Şey</em></h2>
+    </div>
+    <a href="#demo" class="btn-outline reveal">Demo Başvurusu →</a>
+  </div>
+  <div class="offer-grid">
+    <div class="offer-item reveal">
+      <div class="offer-number">01</div>
+      <div class="offer-title">Prodüksiyon & Stüdyo</div>
+      <div class="offer-desc">Profesyonel prodüktörler ve ses mühendisleriyle müziğini en iyi şekliyle kayıt altına alıyoruz. Ses senin, kalite bizim sorumluluğumuz.</div>
+      <div class="offer-tag-list">
+        <span class="offer-tag">Kayıt</span>
+        <span class="offer-tag">Mixing</span>
+        <span class="offer-tag">Mastering</span>
+      </div>
+    </div>
+    <div class="offer-item reveal reveal-delay-1">
+      <div class="offer-number">02</div>
+      <div class="offer-title">Dijital Dağıtım</div>
+      <div class="offer-desc">Müziğini Spotify, Apple Music, YouTube ve daha fazlasında tüm dünyaya ulaştırıyoruz. Lisans haklarını ve telif ödemelerini takip ediyoruz.</div>
+      <div class="offer-tag-list">
+        <span class="offer-tag">Spotify</span>
+        <span class="offer-tag">Apple Music</span>
+        <span class="offer-tag">Global</span>
+      </div>
+    </div>
+    <div class="offer-item reveal reveal-delay-2">
+      <div class="offer-number">03</div>
+      <div class="offer-title">Pazarlama & Marka</div>
+      <div class="offer-desc">Sosyal medya stratejisi, görsel kimlik, basın bültenleri ve kampanyalarla sanatçını doğru kitleye ulaştırıyoruz.</div>
+      <div class="offer-tag-list">
+        <span class="offer-tag">Sosyal Medya</span>
+        <span class="offer-tag">Basın</span>
+        <span class="offer-tag">Branding</span>
+      </div>
+    </div>
+    <div class="offer-item reveal">
+      <div class="offer-number">04</div>
+      <div class="offer-title">Canlı Performans</div>
+      <div class="offer-desc">Konser organizasyonundan festival katılımına kadar sahnedeki varlığını güçlendiriyoruz. Booking ve prodüksiyon desteği sağlıyoruz.</div>
+      <div class="offer-tag-list">
+        <span class="offer-tag">Konser</span>
+        <span class="offer-tag">Festival</span>
+        <span class="offer-tag">Booking</span>
+      </div>
+    </div>
+    <div class="offer-item reveal reveal-delay-1">
+      <div class="offer-number">05</div>
+      <div class="offer-title">Yaratıcı Yönetim</div>
+      <div class="offer-desc">Müzik video, fotoğraf çekimi, artwork ve içerik üretimi. Sanatçının görsel dünyasını sesin kadar güçlü kılıyoruz.</div>
+      <div class="offer-tag-list">
+        <span class="offer-tag">Video</span>
+        <span class="offer-tag">Fotoğraf</span>
+        <span class="offer-tag">İçerik</span>
+      </div>
+    </div>
+    <div class="offer-item reveal reveal-delay-2">
+      <div class="offer-number">06</div>
+      <div class="offer-title">Mentorluk & Gelişim</div>
+      <div class="offer-desc">Endüstri deneyimi olan danışmanlarımızla kariyer planlaması, müzik hukuku ve gelir modelleri konusunda rehberlik ediyoruz.</div>
+      <div class="offer-tag-list">
+        <span class="offer-tag">Kariyer</span>
+        <span class="offer-tag">Hukuk</span>
+        <span class="offer-tag">Danışmanlık</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VİZYON -->
+<section id="vision" class="section">
+  <div class="vision-bg-text">2026</div>
+  <div class="vision-content">
+    <div class="reveal">
+      <div class="tag">Neden Şimdi?</div>
+      <h2 class="h2">Türkiye<br>Müziği<br><em>Yükseliyor.</em></h2>
+      <div class="vision-stat-row">
+        <div>
+          <div class="vision-stat-num">%340</div>
+          <div class="vision-stat-label">Global Türkçe Müzik<br>Dinlenme Artışı</div>
+        </div>
+        <div>
+          <div class="vision-stat-num">2026</div>
+          <div class="vision-stat-label">Rodinia Records<br>Kuruluş Yılı</div>
+        </div>
+        <div>
+          <div class="vision-stat-num">∞</div>
+          <div class="vision-stat-label">Potansiyel</div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal reveal-delay-2">
+      <p class="vision-statement">"Türkiye'nin müzik sahnesi hiç bu kadar güçlü olmamıştı. Ve biz bu dalganın bir parçası olmak için doğru zamanda, doğru yerdeyi."</p>
+      <p class="vision-body">Türkçe hip hop, R&B ve alternatif müzik dünyada yankı uyandırıyor. Platformlar Türkiye'ye odaklanıyor, dinleyici kitlesi büyüyor. Rodinia Records bu momentumu değerlendirmek için kuruldu.</p>
+      <p class="vision-body">Amacımız yalnızca müzik yayınlamak değil — kalıcı kariyerler inşa etmek, hikayeler anlatmak ve Türk müziğini dünya sahnesine taşımak.</p>
+      <div class="gold-line"></div>
+      <p style="font-family:'DM Mono',monospace; font-size:0.62rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold);">Seninle büyümek istiyoruz.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SÜREÇ -->
+<section id="process" class="section">
+  <div class="process-header">
+    <div class="tag reveal">Demo Başvuru Süreci</div>
+    <h2 class="h2 reveal">Nasıl<br><em>Çalışıyoruz?</em></h2>
+  </div>
+  <div class="process-steps">
+    <div class="step reveal">
+      <div class="step-num">01</div>
+      <div>
+        <div class="step-title">Demo Gönder</div>
+        <div class="step-desc">Aşağıdaki formu doldur ve müziğini bize ilet. SoundCloud, YouTube linki ya da direkt dosya kabul ediyoruz.</div>
+      </div>
+      <div class="step-arrow">→</div>
+    </div>
+    <div class="step reveal reveal-delay-1">
+      <div class="step-num">02</div>
+      <div>
+        <div class="step-title">Değerlendirme</div>
+        <div class="step-desc">Ekibimiz demounu dikkatlice dinler ve 2 hafta içinde geri dönüş yapar. Her başvuru ciddiye alınır.</div>
+      </div>
+      <div class="step-arrow">→</div>
+    </div>
+    <div class="step reveal reveal-delay-2">
+      <div class="step-num">03</div>
+      <div>
+        <div class="step-title">Tanışma Görüşmesi</div>
+        <div class="step-desc">Potansiyel gördüğümüz sanatçılarla bire bir görüşme ayarlıyoruz. Seni daha iyi tanımak ve vizyonunu anlamak istiyoruz.</div>
+      </div>
+      <div class="step-arrow">→</div>
+    </div>
+    <div class="step reveal reveal-delay-3">
+      <div class="step-num">04</div>
+      <div>
+        <div class="step-title">Teklif & İş Birliği</div>
+        <div class="step-desc">Karşılıklı uyum sağlandığında şeffaf ve adil bir iş birliği teklifi sunuyoruz. Bürokrasi yok, dürüstlük var.</div>
+      </div>
+      <div class="step-arrow">→</div>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO FORMU -->
+<section id="demo" class="section">
+  <div class="demo-left reveal">
+    <div class="tag">Demo Başvurusu</div>
+    <h2 class="h2">Sesin<br><em>Bizimle</em><br>Başlasın.</h2>
+    <div class="gold-line"></div>
+    <p>Müziğin varsa ve paylaşmak istiyorsan, biz dinlemeye hazırız. Tür sınırı yok — önemli olan özgünlük ve tutku.</p>
+    <p>Her demo başvurusu ekibimiz tarafından değerlendirilir. Büyük ya da küçük, tanınmış ya da yeni başlayan — herkese eşit şans.</p>
+    <ul class="demo-checklist">
+      <li>Kayıtlı demo veya link (SoundCloud, YouTube, Spotify vb.)</li>
+      <li>Sosyal medya hesapların (varsa)</li>
+      <li>Müzik geçmişin ve hedeflerinden kısaca bahset</li>
+      <li>Hangi türlerde üretim yaptığını belirt</li>
+    </ul>
+  </div>
+
+  <div class="demo-form reveal reveal-delay-2">
+    <div class="row2">
+      <div class="field">
+        <div class="field-label">Adın / Sahne Adın</div>
+        <input type="text" class="field-input" placeholder="Adınız" />
+      </div>
+      <div class="field">
+        <div class="field-label">E-posta</div>
+        <input type="email" class="field-input" placeholder="siz@email.com" />
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <div class="field-label">Telefon (Opsiyonel)</div>
+        <input type="tel" class="field-input" placeholder="+90 5XX XXX XX XX" />
+      </div>
+      <div class="field field-select-wrap">
+        <div class="field-label">Müzik Türü</div>
+        <select class="field-input">
+          <option value="" disabled selected>Seçiniz...</option>
+          <option>Hip Hop / Rap</option>
+          <option>Türkçe Rap</option>
+          <option>R&amp;B / Soul</option>
+          <option>Pop</option>
+          <option>Afrobeats</option>
+          <option>Elektronik</option>
+          <option>Alternatif</option>
+          <option>Diğer</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <div class="field-label">Demo Linki (SoundCloud, YouTube, vb.)</div>
+      <input type="url" class="field-input" placeholder="https://soundcloud.com/..." />
+    </div>
+    <div class="field">
+      <div class="field-label">Sosyal Medya</div>
+      <input type="text" class="field-input" placeholder="Instagram, TikTok, Spotify linki..." />
+    </div>
+    <div class="field">
+      <div class="field-label">Kendinden Bahset</div>
+      <textarea class="field-input" rows="5" placeholder="Kim olduğundan, müziğini neden yaptığından ve nereye ulaşmak istediğinden kısaca bahset..."></textarea>
+    </div>
+    <button class="submit-btn">Başvuruyu Gönder →</button>
+    <p class="form-note">Tüm başvurular 2 hafta içinde yanıtlanır. · hello@rodiniarecords.com</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    <div class="footer-brand-name"Rodinia Records</div>
+    <div class="footer-brand-tagline">Müziğin Yeni Evi · Türkiye · Kur. 2026</div>
+  </div>
+  <div class="footer-center">
+    © 2026 Rodinia Records.<br>Tüm hakları saklıdır.
+  </div>
+  <div class="footer-right">
+    <a href="#">Instagram</a>
+    <a href="#">Gizlilik</a>
+    <a href="#">İletişim</a>
+  </div>
+</footer>
+
+<script>
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
